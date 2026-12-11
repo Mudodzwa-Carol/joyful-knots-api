@@ -1,0 +1,6 @@
+fastapi[standard]
+psycopg[binary]
+python-dotenv
+pyjwt
+pwdlib[argon2]
+pytest
