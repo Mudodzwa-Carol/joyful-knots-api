@@ -26,3 +26,29 @@ jobs:
           python-version: "3.14"
       - run: pip install -r requirements.txt
       - run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: test-only-secret-at-least-32-characters-long
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the API and database
+        run: docker compose up --build --detach --wait
+      - name: Check the API answers
+        run: |
+          curl --fail http://localhost:8000/health
+          curl --fail http://localhost:8000/products
+      - name: Run the tests inside the container
+        run: docker compose exec -T api pytest
+      - name: Show the logs if something failed
+        if: failure()
+        run: docker compose logs
+      - name: Clean up
+        if: always()
+        run: docker compose down -v
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements.txt
+      - run: pytest
