@@ -3,5 +3,4 @@
 __pycache__/
 *.pyc
 BUILD_LOG.md
-README.md
 .pytest_cache/

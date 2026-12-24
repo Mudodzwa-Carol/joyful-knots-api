@@ -63,3 +63,20 @@ def test_customer_can_look_up_order(client, place_order):
     ref = place_order([{"product_id": 1, "quantity": 1}]).json()["reference"]
     assert client.get(f"/orders/{ref}").status_code == 200
     assert client.get("/orders/JK-NOTREAL").status_code == 404
+
+
+def test_same_key_different_order_is_409(client, place_order):
+    first = place_order([{"product_id": 1, "quantity": 1}], key="shared-key-1")
+    second = place_order([{"product_id": 1, "quantity": 5}], key="shared-key-1")
+    assert first.status_code == 201
+    assert second.status_code == 409
+    assert client.get("/products/1").json()["stock"] == 19   # second order changed nothing
+
+
+def test_same_order_with_lines_reordered_is_still_a_retry(place_order):
+    first = place_order([{"product_id": 1, "quantity": 1}, {"product_id": 4, "quantity": 2}],
+                        key="shared-key-2")
+    second = place_order([{"product_id": 4, "quantity": 2}, {"product_id": 1, "quantity": 1}],
+                         key="shared-key-2")
+    assert second.status_code == 200
+    assert first.json()["reference"] == second.json()["reference"]

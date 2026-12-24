@@ -15,6 +15,7 @@ CREATE TABLE orders (
   id               SERIAL PRIMARY KEY,
   reference        TEXT NOT NULL UNIQUE,
   idempotency_key  TEXT NOT NULL UNIQUE,
+  request_hash     TEXT NOT NULL,      -- fingerprint of the request that used the key
   customer_name    TEXT NOT NULL,
   customer_email   TEXT NOT NULL,
   customer_phone   TEXT,

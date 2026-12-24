@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.auth import password_hash  # noqa: E402
 from app.main import app  # noqa: E402
+from app.rate_limit import login_limiter, lookup_limiter  # noqa: E402
 
 ADMIN_EMAIL = "admin@example.com"
 ADMIN_PASSWORD = "correct-horse-battery"
@@ -32,6 +33,13 @@ def fresh_db():
             "INSERT INTO admins (email, password_hash) VALUES (%s, %s)",
             (ADMIN_EMAIL, password_hash.hash(ADMIN_PASSWORD)),
         )
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    """Every test starts with nobody rate-limited."""
+    login_limiter.reset()
+    lookup_limiter.reset()
 
 
 @pytest.fixture

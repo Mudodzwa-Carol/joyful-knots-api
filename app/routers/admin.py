@@ -4,12 +4,13 @@ from app.auth import create_token, get_current_admin, password_hash
 from app.db import get_db
 from app.models import LoginIn, OrderStatus, StatusChange
 from app.orders_repo import ORDER_COLUMNS, fetch_order
+from app.rate_limit import limit_login
 from app.statuses import can_move
 
 router = APIRouter(tags=["admin"])
 
 
-@router.post("/auth/login")
+@router.post("/auth/login", dependencies=[Depends(limit_login)])
 def login(body: LoginIn, conn=Depends(get_db)):
     admin = conn.execute(
         "SELECT id, password_hash FROM admins WHERE email = %s", (body.email,)
