@@ -1,0 +1,14 @@
+# Files Docker should never copy into the image.
+.env
+.venv/
+.git/
+.github/
+__pycache__/
+*.pyc
+.pytest_cache/
+BUILD_LOG.md
+scripts/
+docker/
+docker-compose.yml
+Dockerfile
+.dockerignore
